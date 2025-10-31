@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Trading Game - React</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #0b1220;
+      color: #e6eef8;
+      min-height: 100vh;
+    }
+
+    /* Auth Styles */
+    .auth-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .auth-box {
+      background: #071224;
+      border-radius: 10px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.6);
+    }
+
+    .auth-tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .auth-tab.active {
+      color: #0ea5a5;
+      border-bottom-color: #0ea5a5;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 14px;
+      color: #9fb3c8;
+    }
+
+    .form-group input {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #072031;
+      color: #e6eef8;
+      font-size: 14px;
+    }
+
+    .btn {
+      background: #0ea5a5;
+      color: #021018;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: #0d9488;
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: #9fb3c8;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .auth-error {
+      color: #f87171;
+      font-size: 14px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .auth-switch {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+      color: #9fb3c8;
+    }
+
+    .auth-switch a {
+      color: #0ea5a5;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* Game Styles */
+    .game-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: linear-gradient(90deg, #0f1724, #071126);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 260px 1fr 340px;
+      gap: 12px;
+      padding: 12px;
+      flex: 1;
+    }
+
+    @media (max-width: 1200px) {
+      .main-content {
+        grid-template-columns: 1fr;
+        grid-template-areas: 
+          "sidebar"
+          "stocks"
+          "rightpanel";
+      }
+      
+      .sidebar { grid-area: sidebar; }
+      .stocks { grid-area: stocks; }
+      .rightpanel { grid-area: rightpanel; }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .header-controls {
+        justify-content: center;
+      }
+    }
+
+    .card {
+      background: #071224;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.6);
+    }
+
+    .sidebar, .stocks, .rightpanel {
+      height: calc(100vh - 150px);
+      overflow: auto;
+    }
+
+    @media (max-width: 1200px) {
+      .sidebar, .stocks, .rightpanel {
+        height: auto;
+        max-height: 400px;
+      }
+    }
+
+    .stock-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      transition: all 0.3s ease;
+    }
+
+    .stock-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .stock-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ticker {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .price {
+      font-family: monospace;
+      font-size: 16px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #9fb3c8;
+    }
+
+    .leaderboard-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.02);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: #081526;
+      padding: 20px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #9fb3c8;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table th, .table td {
+      padding: 8px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+      text-align: left;
+    }
+
+    .highlight {
+      color: #a7f3d0;
+    }
+
+    .dead {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
+
+    .footer {
+      padding: 12px;
+      text-align: center;
+      color: #9fb3c8;
+      font-size: 12px;
+    }
+
+    h3 {
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    hr {
+      margin: 16px 0;
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .round-info {
+      margin-bottom: 12px;
+    }
+
+    .timer {
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 120px;
+      background: #041021;
+      border-radius: 6px;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useCallback } = React;
+
+    // Configuration
+    const TOTAL_PLAYERS = 30;
+    const STARTING_BALANCE = 300000;
+    const STOCK_COUNT = 50;
+    const ROUND_COUNT = 5;
+    const ROUND_DURATION_MS = 5 * 60 * 1000;
+    const PRICE_UPDATE_MS = 7000;
+    const ELIMINATE_PER_ROUND = 6;
+
+    // Sample NSE tickers
+    const sampleTickers = [
+      'RELIANCE', 'TCS', 'HDFCBANK', 'INFY', 'HDFC', 'ICICIBANK', 'BHARTIARTL', 'KOTAKBANK', 'LT', 'ITC',
+      'SBIN', 'AXISBANK', 'SUNPHARMA', 'BAJAJ-AUTO', 'BAJFINANCE', 'MARUTI', 'WIPRO', 'TITAN', 'NTPC', 'ONGC',
+      'HINDUNILVR', 'POWERGRID', 'ULTRACEMCO', 'ADANIPORTS', 'JSWSTEEL', 'DRREDDY', 'BPCL', 'EICHER', 'GRASIM', 'TATAMOTORS',
+      'TATACONSUM', 'HCLTECH', 'COALINDIA', 'M&M', 'BRITANNIA', 'SBILIFE', 'DIVISLAB', 'HINDALCO', 'CIPLA', 'UPL',
+      'GAIL', 'SHREECEM', 'ADANIENT', 'ADANIGREEN', 'IOC', 'TECHM', 'L&T', 'BHARATFORG', 'COLPAL', 'SIEMENS'
+    ];
+
+    // Utility functions
+    const rand = (min, max) => Math.random() * (max - min) + min;
+    const money = (n) => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const App = () => {
+      const [currentView, setCurrentView] = useState('auth');
+      const [authMode, setAuthMode] = useState('login');
+      const [players, setPlayers] = useState([]);
+      const [stocks, setStocks] = useState([]);
+      const [currentRound, setCurrentRound] = useState(0);
+      const [loggedInPlayer, setLoggedInPlayer] = useState(null);
+      const [hostId, setHostId] = useState(null);
+      const [roundEndTimestamp, setRoundEndTimestamp] = useState(null);
+      const [timeLeft, setTimeLeft] = useState('00:00');
+      const [modalStock, setModalStock] = useState(null);
+      const [tradeAction, setTradeAction] = useState('buy');
+      const [tradeQuantity, setTradeQuantity] = useState(1);
+      const [authError, setAuthError] = useState('');
+
+      // Load saved state
+      useEffect(() => {
+        const savedState = localStorage.getItem('trading_game_state');
+        if (savedState) {
+          const state = JSON.parse(savedState);
+          setPlayers(state.players || []);
+          setStocks(state.stocks || initializeStocks());
+          setCurrentRound(state.currentRound || 0);
+          setHostId(state.hostId || null);
+          
+          const devicePlayerId = localStorage.getItem('device_player_id');
+          if (devicePlayerId && state.players) {
+            const player = state.players.find(p => p.id === devicePlayerId);
+            if (player) {
+              setLoggedInPlayer(player);
+              setCurrentView('game');
+            }
+          }
+        } else {
+          setStocks(initializeStocks());
+        }
+      }, []);
+
+      // Initialize stocks
+      const initializeStocks = () => {
+        return sampleTickers.slice(0, STOCK_COUNT).map(ticker => ({
+          ticker,
+          name: ticker + ' Ltd',
+          price: Math.round(rand(50, 2500) * 100) / 100,
+          history: []
+        }));
+      };
+
+      // Save state
+      const saveState = useCallback(() => {
+        const state = {
+          players,
+          stocks,
+          currentRound,
+          hostId,
+          loggedInPlayerId: loggedInPlayer?.id || null
+        };
+        localStorage.setItem('trading_game_state', JSON.stringify(state));
+      }, [players, stocks, currentRound, hostId, loggedInPlayer]);
+
+      // Update prices
+      const updatePrices = useCallback(() => {
+        setStocks(prevStocks => 
+          prevStocks.map(stock => {
+            const change = stock.price * rand(-0.03, 0.03);
+            const newPrice = Math.max(1, Math.round((stock.price + change) * 100) / 100);
+            return {
+              ...stock,
+              price: newPrice,
+              history: [...stock.history, newPrice]
+            };
+          })
+        );
+      }, []);
+
+      // Timer effect
+      useEffect(() => {
+        if (!roundEndTimestamp) return;
+
+        const timer = setInterval(() => {
+          const remaining = Math.max(0, roundEndTimestamp - Date.now());
+          const minutes = String(Math.floor(remaining / 60000)).padStart(2, '0');
+          const seconds = String(Math.floor((remaining % 60000) / 1000)).padStart(2, '0');
+          setTimeLeft(`${minutes}:${seconds}`);
+
+          if (remaining <= 0) {
+            clearInterval(timer);
+            endRound();
+          }
+        }, 1000);
+
+        return () => clearInterval(timer);
+      }, [roundEndTimestamp]);
+
+      // Price update effect
+      useEffect(() => {
+        if (!roundEndTimestamp) return;
+
+        const interval = setInterval(updatePrices, PRICE_UPDATE_MS);
+        return () => clearInterval(interval);
+      }, [roundEndTimestamp, updatePrices]);
+
+      // Save state when data changes
+      useEffect(() => {
+        saveState();
+      }, [players, stocks, currentRound, hostId, saveState]);
+
+      // Auth functions
+      const handleRegister = (username, email, password) => {
+        const devicePlayer = localStorage.getItem('device_player_id');
+        if (devicePlayer) {
+          setAuthError('This browser already has an account. Please login.');
+          return false;
+        }
+
+        if (players.length >= TOTAL_PLAYERS) {
+          setAuthError('All slots are full');
+          return false;
+        }
+
+        if (players.find(p => p.email === email)) {
+          setAuthError('Email already registered');
+          return false;
+        }
+
+        const newPlayer = {
+          id: 'p' + Date.now() + Math.floor(Math.random() * 999),
+          username,
+          email,
+          password,
+          balance: STARTING_BALANCE,
+          holdings: {},
+          active: true,
+          eliminated: false
+        };
+
+        setPlayers(prev => [...prev, newPlayer]);
+        setLoggedInPlayer(newPlayer);
+        localStorage.setItem('device_player_id', newPlayer.id);
+        setCurrentView('game');
+        return true;
+      };
+
+      const handleLogin = (username, password) => {
+        const player = players.find(p => p.username === username && p.password === password);
+        if (!player) {
+          setAuthError('Invalid username or password');
+          return false;
+        }
+
+        setLoggedInPlayer(player);
+        localStorage.setItem('device_player_id', player.id);
+        setCurrentView('game');
+        return true;
+      };
+
+      const handleLogout = () => {
+        setLoggedInPlayer(null);
+        localStorage.removeItem('device_player_id');
+        setCurrentView('auth');
+      };
+
+      // Game functions
+      const networth = (player) => {
+        let nw = player.balance;
+        for (const ticker in player.holdings) {
+          const stock = stocks.find(s => s.ticker === ticker);
+          nw += (stock ? stock.price : 0) * player.holdings[ticker].qty;
+        }
+        return nw;
+      };
+
+      const startRound = () => {
+        if (!hostId || loggedInPlayer.id !== hostId) {
+          alert('Only the host can start the round.');
+          return;
+        }
+
+        const activeCount = players.filter(p => !p.eliminated).length;
+        if (activeCount <= 1) {
+          alert('Not enough players to continue');
+          return;
+        }
+
+        if (currentRound >= ROUND_COUNT) {
+          alert('All rounds completed');
+          return;
+        }
+
+        setCurrentRound(prev => prev + 1);
+        setRoundEndTimestamp(Date.now() + ROUND_DURATION_MS);
+      };
+
+      const endRound = () => {
+        setRoundEndTimestamp(null);
+        
+        if (currentRound < ROUND_COUNT) {
+          const activePlayers = players.filter(p => !p.eliminated);
+          const sorted = [...activePlayers].sort((a, b) => networth(a) - networth(b));
+          const toEliminate = sorted.slice(0, ELIMINATE_PER_ROUND);
+          
+          setPlayers(prev => prev.map(p => 
+            toEliminate.find(elim => elim.id === p.id) 
+              ? { ...p, eliminated: true }
+              : p
+          ));
+
+          alert('Eliminated this round:\n' + toEliminate.map(p => p.username + ' — ' + money(networth(p))).join('\n'));
+        } else {
+          const activePlayers = players.filter(p => !p.eliminated);
+          const winners = [...activePlayers].sort((a, b) => networth(b) - networth(a)).slice(0, 5);
+          alert('Final Results — Top 5:\n' + winners.map((p, i) => `${i + 1}. ${p.username} — ${money(networth(p))}`).join('\n'));
+        }
+      };
+
+      const createLobby = () => {
+        if (!loggedInPlayer) {
+          alert('Login first to create lobby');
+          return;
+        }
+        setHostId(loggedInPlayer.id);
+        alert('Lobby created. You are the host.');
+      };
+
+      const executeTrade = () => {
+        if (!loggedInPlayer || !modalStock) return;
+
+        const stock = stocks.find(s => s.ticker === modalStock.ticker);
+        if (!stock) return;
+
+        const playerIndex = players.findIndex(p => p.id === loggedInPlayer.id);
+        if (playerIndex === -1) return;
+
+        const updatedPlayers = [...players];
+        const player = updatedPlayers[playerIndex];
+
+        if (tradeAction === 'buy') {
+          const cost = tradeQuantity * stock.price;
+          if (player.balance < cost) {
+            alert('Insufficient balance');
+            return;
+          }
+
+          const existing = player.holdings[stock.ticker] || { qty: 0, avg: 0 };
+          const newQty = existing.qty + tradeQuantity;
+          const newAvg = ((existing.avg * existing.qty) + (stock.price * tradeQuantity)) / newQty;
+
+          player.balance -= cost;
+          player.holdings[stock.ticker] = {
+            qty: newQty,
+            avg: Math.round(newAvg * 100) / 100
+          };
+        } else {
+          const owned = (player.holdings[stock.ticker] || { qty: 0 }).qty;
+          if (owned < tradeQuantity) {
+            alert('Not enough shares');
+            return;
+          }
+
+          player.holdings[stock.ticker].qty -= tradeQuantity;
+          player.balance += tradeQuantity * stock.price;
+
+          if (player.holdings[stock.ticker].qty === 0) {
+            delete player.holdings[stock.ticker];
+          }
+        }
+
+        setPlayers(updatedPlayers);
+        setLoggedInPlayer({ ...player });
+        setModalStock(null);
+        alert('Trade executed!');
+      };
+
+      const resetPlayers = () => {
+        if (!confirm('Reset all players?')) return;
+        setPlayers([]);
+        setHostId(null);
+        setLoggedInPlayer(null);
+        localStorage.removeItem('device_player_id');
+        setCurrentRound(0);
+      };
+
+      // Render components
+      const AuthPage = () => (
+        <div className="auth-container">
+          <div className="auth-box">
+            <h2 style={{ textAlign: 'center', marginBottom: '20px' }}>Stock Trading Game</h2>
+            
+            <div className="auth-tabs">
+              <div 
+                className={`auth-tab ${authMode === 'login' ? 'active' : ''}`}
+                onClick={() => { setAuthMode('login'); setAuthError(''); }}
+              >
+                Login
+              </div>
+              <div 
+                className={`auth-tab ${authMode === 'register' ? 'active' : ''}`}
+                onClick={() => { setAuthMode('register'); setAuthError(''); }}
+              >
+                Register
+              </div>
+            </div>
+
+            {authMode === 'login' ? (
+              <LoginForm onLogin={handleLogin} error={authError} />
+            ) : (
+              <RegisterForm onRegister={handleRegister} error={authError} />
+            )}
+
+            <div className="auth-switch">
+              {authMode === 'login' ? (
+                <>Don't have an account? <a onClick={() => setAuthMode('register')}>Register</a></>
+              ) : (
+                <>Already have an account? <a onClick={() => setAuthMode('login')}>Login</a></>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+
+      const LoginForm = ({ onLogin, error }) => {
+        const [username, setUsername] = useState('');
+        const [password, setPassword] = useState('');
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          onLogin(username, password);
+        };
+
+        return (
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Username</label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label>Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <button type="submit" className="btn">Login</button>
+            {error && <div className="auth-error">{error}</div>}
+          </form>
+        );
+      };
+
+      const RegisterForm = ({ onRegister, error }) => {
+        const [username, setUsername] = useState('');
+        const [email, setEmail] = useState('');
+        const [password, setPassword] = useState('');
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          onRegister(username, email, password);
+        };
+
+        return (
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Username</label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label>Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label>Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <button type="submit" className="btn">Register</button>
+            {error && <div className="auth-error">{error}</div>}
+          </form>
+        );
+      };
+
+      const StockItem = ({ stock }) => {
+        const priceChange = stock.history.length >= 2 
+          ? ((stock.price - stock.history[stock.history.length - 2]) / stock.history[stock.history.length - 2]) * 100
+          : 0;
+
+        return (
+          <div className="stock-item">
+            <div className="stock-left">
+              <div>
+                <div className="ticker">{stock.ticker}</div>
+                <div className="small">{stock.name}</div>
+              </div>
+            </div>
+            <div style={{ textAlign: 'right', minWidth: '240px' }}>
+              <div className="price">{money(stock.price)}</div>
+              <div className="small" style={{ color: priceChange >= 0 ? '#a7f3d0' : '#f87171' }}>
+                ({priceChange >= 0 ? '+' : ''}{priceChange.toFixed(2)}%)
+              </div>
+              <div style={{ marginTop: '6px', display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+                <button 
+                  className="btn" 
+                  onClick={() => setModalStock(stock)}
+                >
+                  Trade / Details
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const TradeModal = () => {
+        if (!modalStock) return null;
+
+        const stock = stocks.find(s => s.ticker === modalStock.ticker);
+        if (!stock) return null;
+
+        const ownedShares = loggedInPlayer ? (loggedInPlayer.holdings[stock.ticker]?.qty || 0) : 0;
+        const maxBuy = loggedInPlayer ? Math.floor(loggedInPlayer.balance / stock.price) : 0;
+
+        return (
+          <div className="modal">
+            <div className="modal-box">
+              <div className="modal-header">
+                <h3 className="modal-title">{stock.ticker} — {stock.name}</h3>
+                <button className="modal-close" onClick={() => setModalStock(null)}>×</button>
+              </div>
+              
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px' }}>
+                <div style={{ flex: 1 }}>
+                  <div className="small">Current Price: <strong>{money(stock.price)}</strong></div>
+                  <div className="small">
+                    Low: {money(Math.min(...stock.history))} • High: {money(Math.max(...stock.history))}
+                  </div>
+                </div>
+              </div>
+
+              <hr />
+
+              <div style={{ marginTop: '16px' }}>
+                <div className="form-group">
+                  <label>Action</label>
+                  <select 
+                    value={tradeAction} 
+                    onChange={(e) => setTradeAction(e.target.value)}
+                    style={{ padding: '8px', borderRadius: '6px', background: '#072031', color: '#e6eef8', border: '1px solid rgba(255,255,255,0.1)' }}
+                  >
+                    <option value="buy">Buy</option>
+                    <option value="sell">Sell</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label>Quantity</label>
+                  <input
+                    type="number"
+                    value={tradeQuantity}
+                    onChange={(e) => setTradeQuantity(parseInt(e.target.value) || 1)}
+                    min="1"
+                    max={tradeAction === 'buy' ? maxBuy : ownedShares}
+                  />
+                </div>
+
+                <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="small">
+                    {tradeAction === 'buy' 
+                      ? `Max you can buy: ${maxBuy} shares` 
+                      : `You own: ${ownedShares} shares`}
+                  </div>
+                  <button className="btn" onClick={executeTrade}>
+                    Confirm Trade
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const GamePage = () => (
+        <div className="game-container">
+          <header className="header">
+            <h1>Trading Game — {ROUND_COUNT} Rounds • {TOTAL_PLAYERS} Players • Min Balance {money(STARTING_BALANCE)}</h1>
+            <div className="header-controls">
+              <button className="btn" onClick={createLobby}>Create Lobby (host)</button>
+              <button 
+                className="btn" 
+                onClick={startRound}
+                disabled={!hostId || loggedInPlayer?.id !== hostId}
+              >
+                Start Game (host only)
+              </button>
+              <button className="btn secondary" onClick={handleLogout}>Logout</button>
+              <button className="btn" onClick={resetPlayers}>Reset Players</button>
+            </div>
+          </header>
+
+          <div className="main-content">
+            <aside className="card sidebar">
+              <h3>Round & Timer</h3>
+              <div className="round-info">Round: {currentRound} / {ROUND_COUNT}</div>
+              <div className="timer">{timeLeft}</div>
+              <div style={{ marginTop: '12px' }}>
+                <div className="small">Only the lobby host can start rounds.</div>
+              </div>
+
+              <hr />
+
+              <h3>Leaderboard</h3>
+              <Leaderboard players={players} stocks={stocks} currentRound={currentRound} />
+
+              <hr />
+
+              <h3>Players ({TOTAL_PLAYERS} max)</h3>
+              <PlayersList players={players} hostId={hostId} />
+            </aside>
+
+            <main className="card stocks">
+              <h3>Stocks ({STOCK_COUNT} simulated NSE stocks)</h3>
+              <p className="small">Prices update every 7 seconds. Click a stock to trade.</p>
+              <div>
+                {stocks.map(stock => (
+                  <StockItem key={stock.ticker} stock={stock} />
+                ))}
+              </div>
+            </main>
+
+            <section className="card rightpanel">
+              <h3>Your Account</h3>
+              <AccountInfo player={loggedInPlayer} stocks={stocks} hostId={hostId} />
+            </section>
+          </div>
+
+          <footer className="footer">
+            <div className="small">
+              Stock trading simulation game. All data stored in browser localStorage.
+            </div>
+          </footer>
+
+          <TradeModal />
+        </div>
+      );
+
+      const Leaderboard = ({ players, stocks, currentRound }) => {
+        const activePlayers = players.filter(p => !p.eliminated);
+        let ranked = [...activePlayers].sort((a, b) => networth(b) - networth(a));
+        
+        if (currentRound === ROUND_COUNT) {
+          ranked = ranked.slice(0, 5);
+        }
+
+        return (
+          <div>
+            {ranked.map((player, index) => (
+              <div key={player.id} className="leaderboard-row">
+                <div>{index + 1}. {player.username}</div>
+                <div>{money(networth(player))}</div>
+              </div>
+            ))}
+          </div>
+        );
+      };
+
+      const PlayersList = ({ players, hostId }) => {
+        return (
+          <div>
+            {Array.from({ length: TOTAL_PLAYERS }, (_, i) => {
+              const player = players[i];
+              return (
+                <div key={i} style={{ padding: '6px' }}>
+                  {player ? (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <div>
+                        {player.username}
+                        {player.eliminated ? ' (eliminated)' : player.id === hostId ? ' (host)' : ''}
+                      </div>
+                      <div className="small">
+                        {player.active ? money(networth(player)) : ''}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="small">Empty slot {i + 1}</div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        );
+      };
+
+      const AccountInfo = ({ player, stocks, hostId }) => {
+        if (!player) {
+          return <div className="small">Not logged in</div>;
+        }
+
+        const holdings = Object.entries(player.holdings);
+
+        return (
+          <div>
+            <div style={{ marginBottom: '16px' }}>
+              <div><strong>{player.username}</strong></div>
+              <div className="small">Balance: {money(player.balance)} {player.id === hostId && <span className="highlight">(host)</span>}</div>
+            </div>
+
+            <hr />
+
+            <h4>Your Portfolio</h4>
+            {holdings.length === 0 ? (
+              <div className="small">No holdings yet</div>
+            ) : (
+              <div>
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Company</th>
+                      <th>Qty</th>
+                      <th>Avg Price</th>
+                      <th>Current Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {holdings.map(([ticker, holding]) => {
+                      const stock = stocks.find(s => s.ticker === ticker);
+                      const currentValue = (stock ? stock.price : 0) * holding.qty;
+                      return (
+                        <tr key={ticker}>
+                          <td>{ticker}</td>
+                          <td>{holding.qty}</td>
+                          <td>{money(holding.avg)}</td>
+                          <td>{money(currentValue)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <div style={{ marginTop: '12px' }}>
+                  <strong>Total Networth: {money(networth(player))}</strong>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      return currentView === 'auth' ? <AuthPage /> : <GamePage />;
+    };
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
